@@ -873,6 +873,12 @@ class AppHandler(Quiet):
             with open(os.path.join(HERE, "ui.html"), encoding="utf-8") as f:
                 html = f.read().replace("__TOKEN__", TOKEN).replace("__PV__", str(PORTS["pv"])).replace("__PLATFORM__", platform.system())
             return self.send_bytes(200, html, "text/html; charset=utf-8")
+        if u.path == "/icon.png":
+            try:
+                with open(os.path.join(HERE, "aqua_preview_256.png"), "rb") as f:
+                    return self.send_bytes(200, f.read(), "image/png")
+            except OSError:
+                return self.send_bytes(404, "")
         if u.path == "/api/ping":
             LAST_PING[0] = time.time()
             LAST_PING[1] = LAST_PING[1] or LAST_PING[0]
