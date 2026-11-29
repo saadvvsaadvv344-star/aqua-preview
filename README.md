@@ -30,3 +30,5 @@ Both servers listen on 127.0.0.1 only. The app API needs a per-run token and a l
 
 ## Intro
 Every time the app opens it plays a 10 second intro (saadvv, saad dissolves, vv becomes the lozenge, zoom in, zoom out onto the logo and name). Click or press any key to skip it. Ctrl+K has Play the intro animation and Turn the intro animation off.
+
+The intro has a deep-space score made live with the Web Audio API (no sound files): a slow drone, glass bell notes for each letter, a veil for the dissolve, a riser and sparkles for the morph, a sub boom when the lozenge forms, a whoosh and impact for the zoom, and a warm pad for the logo. The Sound button (bottom left of the intro) or Ctrl+K turns it off.

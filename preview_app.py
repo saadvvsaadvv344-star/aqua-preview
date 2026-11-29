@@ -698,7 +698,7 @@ def open_window(url):
     prof = os.path.join(DATA, "window-profile")
     os.makedirs(prof, exist_ok=True)
     return subprocess.Popen([exe, "--app=" + url, "--user-data-dir=" + prof, "--window-size=1440,900", "--no-first-run", "--no-default-browser-check",
-                             "--disable-features=Translate,msEdgeShopping"])
+                             "--autoplay-policy=no-user-gesture-required", "--disable-features=Translate,msEdgeShopping"])
 
 
 def open_external(url, which):

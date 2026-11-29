@@ -68,6 +68,8 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 #intro canvas{position:absolute;inset:0;display:block}
 #introskip{position:absolute;right:22px;bottom:18px;color:#5d636d;font-size:12px;letter-spacing:.5px;animation:skipin 1s 1.6s both}
 @keyframes skipin{from{opacity:0}to{opacity:1}}
+#introsnd{position:absolute;left:22px;bottom:18px;color:#5d636d;font-size:12px;letter-spacing:.5px;padding:4px 8px;border:1px solid #2c3139;animation:skipin 1s 1.2s both}
+#introsnd:hover{color:var(--ac);border-color:var(--ac)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .btn.on{background:var(--acd);border-color:var(--ac);color:var(--ac)}
 .btn.ac{background:var(--ac);border-color:var(--ac);color:#04201d;font-weight:700}
@@ -319,7 +321,7 @@ function menu(anchor,items){
 addEventListener("pointerdown",e=>{if(!e.target.closest("#menu"))$("menu").classList.remove("on")},true);
 let palSel=0,palItems=[];
 function commands(){
-  const c=[["Play the intro animation",()=>playIntro(true),""],["Turn the intro animation off",()=>introOff(true),""],["Turn the intro animation on",()=>introOff(false),""],["Run this project's code...",openRun,"X"],["Stop the running program",stopRun,""],["Open a folder...",pickFolder,"O"],["Open files or a ZIP...",()=>$("fi").click(),""],["Open from a path...",openPathModal,""],["Try the demo site",demo,""],
+  const c=[["Play the intro animation",()=>playIntro(true),""],["Turn the intro sound off",()=>introSound(false),""],["Turn the intro sound on",()=>introSound(true),""],["Turn the intro animation off",()=>introOff(true),""],["Turn the intro animation on",()=>introOff(false),""],["Run this project's code...",openRun,"X"],["Stop the running program",stopRun,""],["Open a folder...",pickFolder,"O"],["Open files or a ZIP...",()=>$("fi").click(),""],["Open from a path...",openPathModal,""],["Try the demo site",demo,""],
    ["Reload the preview",reloadFrames,"R"],["Open in your browser",()=>openExt("default"),"E"],["Open in Chrome",()=>openExt("chrome"),""],["Open in Edge",()=>openExt("edge"),""],
    ["Pop out into its own window",popOut,"P"],["Take a screenshot",shot,"S"],["Rotate the device",rotate,"T"],["Compare phone, tablet and laptop",()=>setCmp(!S.cmp),"C"],
    ["Change the background",cycleBg,"G"],["Show or hide the console",()=>toggleDock(),"L"],["Show or hide the files panel",toggleSide,"B"],["Copy the address",copyUrl,""],["Clear the console",clearLogs,""],
@@ -822,12 +824,75 @@ function connect(){
 }
 setInterval(()=>fetch("/api/ping").catch(()=>{}),4000);
 
+/* ---------- intro sound: an astral, deep-space score made with the Web Audio API (no sound files) ---------- */
+function introScore(ac,t0){
+  const sr=ac.sampleRate,T=s=>t0+s;
+  const vol=ac.createGain();vol.gain.value=1;
+  const master=ac.createGain();master.gain.setValueAtTime(0,t0);master.gain.linearRampToValueAtTime(.85,t0+.9);master.gain.setValueAtTime(.85,T(9.6));master.gain.linearRampToValueAtTime(0,T(10.35));
+  const comp=ac.createDynamicsCompressor();comp.threshold.value=-16;comp.knee.value=18;comp.ratio.value=5;comp.attack.value=.008;comp.release.value=.3;
+  master.connect(vol);vol.connect(comp);comp.connect(ac.destination);
+  // a big, dark hall for everything to ring in
+  const len=Math.floor(sr*3.6),ir=ac.createBuffer(2,len,sr);
+  for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++){const k=i/len;d[i]=(Math.random()*2-1)*Math.pow(1-k,2.4)*(i<sr*.02?k*sr*50/ sr:1)}}
+  const conv=ac.createConvolver();conv.buffer=ir;const wet=ac.createGain();wet.gain.value=.6;conv.connect(wet);wet.connect(master);
+  const dry=ac.createGain();dry.gain.value=.9;dry.connect(master);
+  const mix=ac.createGain();mix.connect(dry);mix.connect(conv);
+  const nb=ac.createBuffer(1,sr*2,sr),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+  const env=(g,t,a,pk,d)=>{g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(pk,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)};
+  function tone(type,f,t,a,d,pk,dest){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.connect(g);g.connect(dest||mix);env(g,t,a,pk,d);o.start(t);o.stop(t+a+d+.05);return o}
+  function glide(type,f0,f1,t,dur,a,pk,decay,dest){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);o.connect(g);g.connect(dest||mix);env(g,t,a,pk,decay);o.start(t);o.stop(t+a+decay+.05)}
+  function bell(f,t,pk,d){d=d||1.6;tone("sine",f,t,.004,d,pk);tone("sine",f*2.76,t,.003,d*.3,pk*.32);tone("triangle",f*.5,t,.01,d*.6,pk*.22)}
+  function whoosh(t,dur,f0,f1,pk,q){const s=ac.createBufferSource();s.buffer=nb;s.loop=true;const f=ac.createBiquadFilter();f.type="bandpass";f.Q.value=q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+dur);const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(pk,t+dur*.7);g.gain.exponentialRampToValueAtTime(.0001,t+dur*1.05);s.connect(f);f.connect(g);g.connect(mix);s.start(t);s.stop(t+dur*1.1+.1)}
+  // 1. the drone: two slow detuned saws and a sub, opening like a nebula
+  const lp=ac.createBiquadFilter();lp.type="lowpass";lp.Q.value=3;lp.frequency.setValueAtTime(130,t0);lp.frequency.exponentialRampToValueAtTime(800,T(6));lp.frequency.exponentialRampToValueAtTime(3200,T(8.2));lp.frequency.exponentialRampToValueAtTime(500,T(9.8));
+  const dg=ac.createGain();dg.gain.setValueAtTime(.015,t0);dg.gain.linearRampToValueAtTime(.09,T(1.3));dg.gain.exponentialRampToValueAtTime(.2,T(2.8));dg.gain.exponentialRampToValueAtTime(.34,T(7.1));dg.gain.exponentialRampToValueAtTime(.12,T(8.6));dg.gain.exponentialRampToValueAtTime(.0001,T(10.2));
+  [[55,"sawtooth"],[55.4,"sawtooth"],[27.5,"sine"],[110.3,"triangle"]].forEach(([f,ty])=>{const o=ac.createOscillator();o.type=ty;o.frequency.value=f;o.connect(lp);o.start(t0);o.stop(T(10.4))});
+  lp.connect(dg);dg.connect(mix);
+  const lfo=ac.createOscillator(),lg=ac.createGain();lfo.frequency.value=.17;lg.gain.value=60;lfo.connect(lg);lg.connect(lp.frequency);lfo.start(t0);lfo.stop(T(10.4));
+  // 2. the letters arrive as glass notes
+  [659.3,784,880,987.8,1174.7,1318.5].forEach((f,i)=>bell(f,T(.45+.15*i),.07,2.2));
+  // 3. "saad" dissolves: a falling veil and four descending notes
+  whoosh(T(3.0),1.3,5200,260,.3,1.4);[1568,1318.5,1174.7,987.8].forEach((f,i)=>bell(f,T(3.0+.1*i),.035,1.2));
+  // 4. vv -> lozenge: a riser and a swarm of rising sparks
+  glide("sine",220,1760,T(4.4),1.9,.5,.07,1.6);whoosh(T(4.4),1.9,500,7000,.16,2.2);
+  const sc=[1318.5,1568,1760,1975.5,2349.3,2637];
+  for(let k=0;k<22;k++){const tt=4.5+k*.085-k*k*.0009;bell(sc[(k*5+3)%6],T(tt),.012+.003*k,.7)}
+  // 5. facets crystallise, the ring pulses
+  [659.3,784,880,987.8,1174.7,1318.5,1568,1760].forEach((f,i)=>bell(f,T([6.0,6.09,6.18,6.27,6.36,6.44,6.52,6.6][i]+.02),.085,1.8));
+  glide("sine",78,34,T(6.2),1.0,.01,.55,1.6);whoosh(T(6.2),1.0,1800,120,.18,.8);
+  glide("sine",1200,4200,T(6.9),.9,.05,.045,.7);bell(2637,T(7.55),.045,1.8);
+  // 6. the zoom: a long whoosh and a screaming saw riser up to the flash
+  whoosh(T(7.1),1.25,250,9500,.6,2.4);glide("sawtooth",90,1800,T(7.1),1.2,.9,.09,.5);glide("sine",180,3600,T(7.1),1.2,.9,.12,.5);
+  // 7. impact: sub boom, noise burst and a bright crown of bells
+  glide("sine",95,28,T(8.28),2.0,.004,.75,2.4);whoosh(T(8.26),.6,6000,260,.55,.7);
+  [523.3,784,1046.5,1568].forEach(f=>tone("sine",f,T(8.3),.02,3.2,.05));
+  // 8. zoom out: air rushes away, then a warm minor-add9 pad blooms
+  whoosh(T(8.35),1.3,9000,420,.32,1.1);
+  [164.8,246.9,329.6,392,493.9,740].forEach((f,i)=>{[-4,4].forEach(dt=>{const o=ac.createOscillator(),g=ac.createGain();o.type=i%2?"triangle":"sine";o.frequency.value=f;o.detune.value=dt;g.gain.setValueAtTime(.0001,T(8.25));g.gain.exponentialRampToValueAtTime(.045,T(9.1));g.gain.exponentialRampToValueAtTime(.0001,T(10.3));o.connect(g);g.connect(mix);o.start(T(8.25));o.stop(T(10.4))})});
+  // 9. the name: two soft pings and a rising shimmer under the teal line
+  bell(1318.5,T(8.95),.07,2.4);bell(1975.5,T(9.22),.05,2.4);glide("sine",800,2600,T(9.0),.9,.1,.03,.5);
+  return {vol};
+}
+function introAudioStart(){
+  let on=true;try{on=localStorage.getItem("aqp_intro_sound")!=="off"}catch(e){}
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
+  try{
+    const ac=new AC({latencyHint:"interactive"});ac.resume&&ac.resume();
+    const sc=introScore(ac,ac.currentTime+.08);if(!on)sc.vol.gain.value=0;
+    const a={ac,sc,on,stop(){try{sc.vol.gain.cancelScheduledValues(ac.currentTime);sc.vol.gain.setValueAtTime(sc.vol.gain.value,ac.currentTime);sc.vol.gain.linearRampToValueAtTime(0,ac.currentTime+.18);setTimeout(()=>{try{ac.close()}catch(e){}},400)}catch(e){}},
+      mute(m){try{sc.vol.gain.cancelScheduledValues(ac.currentTime);sc.vol.gain.setTargetAtTime(m?0:1,ac.currentTime,.05)}catch(e){}}};
+    setTimeout(()=>{if(ac.state!=="running"){a.dead=true;try{ac.close()}catch(e){}}},500);   // a blocked context would drift out of sync with the picture
+    return a;
+  }catch(e){return null}
+}
+function introSound(v){try{localStorage.setItem("aqp_intro_sound",v?"on":"off")}catch(e){}toast(v?"Intro sound is on":"Intro sound is off")}
+
 /* ---------- the 10 second intro: saadvv -> lozenge -> zoom -> logo ---------- */
 function playIntro(force){
   try{if(!force&&(localStorage.getItem("aqp_intro")==="off"||sessionStorage.getItem("aqp_intro_done")||matchMedia("(prefers-reduced-motion: reduce)").matches||/[?&]nointro/.test(location.search)))return}catch(e){}
   if(document.getElementById("intro"))return;
   try{sessionStorage.setItem("aqp_intro_done","1")}catch(e){}
-  const ov=document.createElement("div");ov.id="intro";ov.innerHTML='<canvas></canvas><div id="introskip">Click to skip</div>';document.body.appendChild(ov);
+  const ov=document.createElement("div");ov.id="intro";ov.innerHTML='<canvas></canvas><div id="introskip">Click to skip</div><div id="introsnd"></div>';document.body.appendChild(ov);
   const cv=ov.querySelector("canvas"),g=cv.getContext("2d");
   let W,H,dpr;const fit=()=>{dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.width=W+"px";cv.style.height=H+"px"};fit();addEventListener("resize",fit);
   const cl=x=>Math.max(0,Math.min(1,x)),lerp=(a,b,t)=>a+(b-a)*t;
@@ -918,8 +983,11 @@ function playIntro(force){
     // vignette
     const vg=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.75);vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,.55)");g.fillStyle=vg;g.fillRect(0,0,W,H);
   }
+  const au=introAudioStart();
+  const snd=ov.querySelector("#introsnd");
+  if(snd){let m=!(au&&au.on);const sh=()=>{snd.textContent=m?"Sound: off":"Sound: on"};sh();snd.onclick=e=>{e.stopPropagation();m=!m;if(au)au.mute(m);try{localStorage.setItem("aqp_intro_sound",m?"off":"on")}catch(x){}sh()};snd.onpointerdown=e=>e.stopPropagation()}
   const T0=performance.now();
-  function end(fast){if(ended)return;ended=true;cancelAnimationFrame(raf);removeEventListener("resize",fit);removeEventListener("keydown",key,true);ov.classList.add("out");setTimeout(()=>ov.remove(),520)}
+  function end(fast){if(ended)return;ended=true;if(au&&!au.dead)au.stop();cancelAnimationFrame(raf);removeEventListener("resize",fit);removeEventListener("keydown",key,true);ov.classList.add("out");setTimeout(()=>ov.remove(),520)}
   function frame(now){const t=now-T0;draw(Math.min(t,DUR));if(t<FADE)raf=requestAnimationFrame(frame);else end()}
   const key=e=>{e.stopPropagation();e.preventDefault();end()};
   ov.addEventListener("pointerdown",()=>end());addEventListener("keydown",key,true);
