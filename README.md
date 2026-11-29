@@ -1,7 +1,23 @@
-# Aqua Preview
+﻿# Aqua Preview
 
 A small desktop app I made for looking at websites quickly. You drop a folder, an HTML file or a ZIP on it and the site opens on a local address, where you can change the screen size, read the console and fix things as you go. It's plain Python with no packages to install, and the interface is one HTML file.
 
+## Download
+
+Pick whichever is easiest. Everything needs Python 3 (and Edge or Chrome for the app-style window).
+
+| System | Download | One command |
+| --- | --- | --- |
+| Windows | [AquaPreview-windows.zip](https://github.com/saadvvsaadvv344-star/aqua-preview/releases/latest/download/AquaPreview-windows.zip) | `irm https://github.com/saadvvsaadvv344-star/aqua-preview/releases/latest/download/install.ps1 \| iex` |
+| macOS | [AquaPreview-macos.zip](https://github.com/saadvvsaadvv344-star/aqua-preview/releases/latest/download/AquaPreview-macos.zip) | `curl -fsSL https://github.com/saadvvsaadvv344-star/aqua-preview/releases/latest/download/install.sh \| sh` |
+| Linux | [AquaPreview-linux.tar.gz](https://github.com/saadvvsaadvv344-star/aqua-preview/releases/latest/download/AquaPreview-linux.tar.gz) | `curl -fsSL https://github.com/saadvvsaadvv344-star/aqua-preview/releases/latest/download/install.sh \| sh` |
+| Anything else | [AquaPreview-source.zip](https://github.com/saadvvsaadvv344-star/aqua-preview/releases/latest/download/AquaPreview-source.zip) | `git clone https://github.com/saadvvsaadvv344-star/aqua-preview.git` then `python3 preview_app.py` |
+
+There's also a download page with a button for your system: https://saadvvsaadvv344-star.github.io/aqua-preview/
+
+The installers check each download against `SHA256SUMS.txt` before installing, and nothing needs admin rights. On a Mac the app isn't signed by Apple, so the first time right-click it and choose Open. It can't run on iPhone, iPad or Android, because it needs to run a small local program, which those systems don't allow.
+
+To build the packages yourself: `python tools/make_release.py`.
 ## Starting it
 
 Double-click `Aqua Preview.pyw`. You can also run `python preview_app.py` from a terminal, with a folder or HTML file after it if you want to open something straight away. It needs Python 3 and Edge or Chrome. It runs on Windows, and the code should work on Mac and Linux too, but I've only tried Windows.
@@ -40,3 +56,4 @@ Both servers only listen on 127.0.0.1. The app's API needs a token that's made f
 ## The intro
 
 When the app opens it plays a ten second intro. The text "saadvv" appears, "saad" fades away, the two V's turn into a lozenge, the camera zooms in and then back out onto the logo and name. The sound is made live with the Web Audio API, so there are no audio files in the project. Click or press any key to skip it. The Sound button in the corner, or `Ctrl+K`, turns the sound or the whole intro off.
+

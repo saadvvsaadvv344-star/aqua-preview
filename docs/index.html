@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Download Aqua Preview</title>
+<meta name="description" content="Aqua Preview: drop a website, folder or ZIP and preview it on localhost. Download for Windows, macOS and Linux.">
+<link rel="icon" type="image/png" href="icon.png">
+<style>
+:root{--bg:#0e0f12;--p1:#15171b;--p2:#1b1e23;--p3:#23272e;--ln:#2c3139;--tx:#e8e9ec;--mut:#8a909a;--ac:#3dd6c6;--acd:#0e2a27}
+@media (prefers-color-scheme:light){:root{--bg:#f5f6f7;--p1:#ffffff;--p2:#eef0f2;--p3:#e3e6ea;--ln:#cfd4da;--tx:#15171b;--mut:#5b626c;--ac:#0b8f82;--acd:#dff5f2}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 "Segoe UI",system-ui,-apple-system,sans-serif}
+a{color:var(--ac)}
+main{max-width:860px;margin:0 auto;padding:36px 18px 80px}
+header{display:flex;align-items:center;gap:16px;margin-bottom:26px}
+header svg{flex:none}
+h1{font-size:34px;line-height:1.1;margin:0;letter-spacing:-.5px}
+header p{margin:4px 0 0;color:var(--mut)}
+.tabs{display:flex;gap:0;border:1px solid var(--ln);width:max-content;max-width:100%;overflow:auto}
+.tab{padding:10px 20px;background:var(--p1);color:var(--mut);border:0;border-right:1px solid var(--ln);cursor:pointer;font:inherit;transition:background .15s,color .15s}
+.tab:last-child{border-right:0}.tab:hover{color:var(--tx);background:var(--p2)}
+.tab.on{background:var(--acd);color:var(--ac);box-shadow:inset 0 -3px 0 var(--ac)}
+.panel{display:none;border:1px solid var(--ln);border-top:0;background:var(--p1);padding:26px;animation:in .25s}
+.panel.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.big{display:inline-flex;align-items:center;gap:10px;background:var(--ac);color:#04201d;font-weight:700;font-size:18px;padding:14px 26px;text-decoration:none;border:0;transition:transform .15s,box-shadow .15s}
+.big:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--tx)}
+.big:active{transform:none;box-shadow:none}
+.big small{font-weight:400;opacity:.75}
+.sub{color:var(--mut);margin:10px 0 0;font-size:14px}
+h2{font-size:15px;letter-spacing:1px;text-transform:uppercase;color:var(--mut);margin:30px 0 10px;font-weight:600}
+.cmd{display:flex;align-items:stretch;border:1px solid var(--ln);background:var(--bg)}
+.cmd code{flex:1;padding:12px 14px;font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace;overflow:auto;white-space:pre;user-select:all}
+.cmd button{border:0;border-left:1px solid var(--ln);background:var(--p2);color:var(--tx);padding:0 18px;cursor:pointer;font:inherit;transition:background .15s,color .15s}
+.cmd button:hover{background:var(--ac);color:#04201d}
+.cmd button.done{background:var(--ac);color:#04201d}
+ol,ul{padding-left:20px;margin:8px 0}li{margin:5px 0}
+.note{border-left:4px solid var(--ac);background:var(--acd);padding:10px 14px;margin:16px 0;font-size:14.5px}
+.warn{border-left-color:#ffb84d;background:rgba(255,184,77,.12)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.card{border:1px solid var(--ln);background:var(--p1);padding:16px;transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-3px);border-color:var(--ac)}
+.card b{display:block;margin-bottom:4px}
+footer{margin-top:40px;color:var(--mut);font-size:14px}
+code.i{font:13px Consolas,Menlo,monospace;background:var(--p2);padding:1px 6px}
+</style></head>
+<body><main>
+<header>
+ <svg width="56" height="64" viewBox="0 0 20 24" aria-hidden="true"><path d="M10 0L0 12 10 24 20 12z" fill="#3dd6c6"/><path d="M10 0L0 12h10z" fill="#6ef5e4"/><path d="M0 12l10 12V12z" fill="#1aaa9d"/><path d="M20 12L10 24V12z" fill="#0e766e"/><path d="M10 7L5.5 12H10z" fill="#0e766e"/><path d="M10 7l4.5 5H10z" fill="#1aaa9d"/><path d="M5.5 12H10v6z" fill="#3dd6c6"/><path d="M14.5 12H10v6z" fill="#6ef5e4"/></svg>
+ <div><h1>Aqua Preview</h1><p>Drop a website, folder or ZIP and preview it on localhost, at any screen size.</p></div>
+</header>
+
+<div class="note warn" id="mobile" style="display:none"><b>You're on a phone or tablet.</b> Aqua Preview runs on a computer (Windows, Mac or Linux), so open this page there. It can't run on iPhone, iPad or Android because it needs to run a small local program, which those systems don't allow.</div>
+
+<div class="tabs" role="tablist">
+ <button class="tab" data-t="win" role="tab">Windows</button>
+ <button class="tab" data-t="mac" role="tab">macOS</button>
+ <button class="tab" data-t="lin" role="tab">Linux</button>
+ <button class="tab" data-t="oth" role="tab">Any other system</button>
+</div>
+
+<section class="panel" id="p-win">
+ <a class="big" href="https://github.com/saadvvsaadvv344-star/aqua-preview/releases/latest/download/AquaPreview-windows.zip">Download for Windows <small>zip, about 90 KB</small></a>
+ <p class="sub">Unzip it anywhere, then double-click <code class="i">Aqua Preview.pyw</code> (or <code class="i">Start Aqua Preview.bat</code>). Run <code class="i">Add Desktop Shortcut.bat</code> if you want an icon on your desktop.</p>
+ <h2>Or install with one command</h2>
+ <p class="sub" style="margin-top:0">Open PowerShell and paste this. It downloads the latest version, checks it, installs it for your user and adds shortcuts. No admin needed.</p>
+ <div class="cmd"><code>irm https://github.com/saadvvsaadvv344-star/aqua-preview/releases/latest/download/install.ps1 | iex</code><button>Copy</button></div>
+ <h2>Need Python first?</h2>
+ <div class="cmd"><code>winget install Python.Python.3.12</code><button>Copy</button></div>
+ <div class="note">Needs <b>Python 3</b> and Edge or Chrome. Windows may say "unknown publisher" for a downloaded zip: that's because the app isn't code-signed. It's plain Python, so you can read every line.</div>
+</section>
+
+<section class="panel" id="p-mac">
+ <a class="big" href="https://github.com/saadvvsaadvv344-star/aqua-preview/releases/latest/download/AquaPreview-macos.zip">Download for macOS <small>zip, about 210 KB</small></a>
+ <p class="sub">Unzip, drag <b>Aqua Preview</b> into Applications, then right-click it and choose <b>Open</b> the first time (it isn't signed by Apple).</p>
+ <h2>Or install with one command</h2>
+ <p class="sub" style="margin-top:0">Open Terminal and paste this. It installs <code class="i">~/Applications/Aqua Preview.app</code> and checks the download first.</p>
+ <div class="cmd"><code>curl -fsSL https://github.com/saadvvsaadvv344-star/aqua-preview/releases/latest/download/install.sh | sh</code><button>Copy</button></div>
+ <h2>If macOS says it "can't verify" the app</h2>
+ <div class="cmd"><code>xattr -dr com.apple.quarantine "/Applications/Aqua Preview.app"</code><button>Copy</button></div>
+ <div class="note">Needs <b>Python 3</b>: <code class="i">brew install python</code> or <a href="https://www.python.org/downloads/macos/">python.org</a>. Chrome or Edge gives the nicest app window; otherwise it opens in your default browser. Works on Intel and Apple silicon.</div>
+</section>
+
+<section class="panel" id="p-lin">
+ <a class="big" href="https://github.com/saadvvsaadvv344-star/aqua-preview/releases/latest/download/AquaPreview-linux.tar.gz">Download for Linux <small>tar.gz, about 60 KB</small></a>
+ <p class="sub">Unpack it, then run <code class="i">./aqua-preview.sh</code>. Run <code class="i">./install-shortcut.sh</code> to add it to your applications menu.</p>
+ <h2>Or install with one command</h2>
+ <div class="cmd"><code>curl -fsSL https://github.com/saadvvsaadvv344-star/aqua-preview/releases/latest/download/install.sh | sh</code><button>Copy</button></div>
+ <h2>Python 3</h2>
+ <div class="cmd"><code>sudo apt install python3</code><button>Copy</button></div>
+ <div class="note">Needs <b>Python 3</b> and Chrome, Chromium, Edge or Brave for the app-style window (otherwise it uses your default browser).</div>
+</section>
+
+<section class="panel" id="p-oth">
+ <a class="big" href="https://github.com/saadvvsaadvv344-star/aqua-preview/releases/latest/download/AquaPreview-source.zip">Download the source <small>zip, about 90 KB</small></a>
+ <p class="sub">The whole app is two files, <code class="i">preview_app.py</code> and <code class="i">ui.html</code>. Unzip and run <code class="i">python3 preview_app.py</code> on anything that has Python 3 and a browser.</p>
+ <h2>With git</h2>
+ <div class="cmd"><code>git clone https://github.com/saadvvsaadvv344-star/aqua-preview.git
+cd aqua-preview
+python3 preview_app.py</code><button>Copy</button></div>
+</section>
+
+<h2>Check your download</h2>
+<p class="sub" style="margin-top:0">Every file's SHA-256 is in <a href="https://github.com/saadvvsaadvv344-star/aqua-preview/releases/latest/download/SHA256SUMS.txt">SHA256SUMS.txt</a>. The one-line installers check it for you.</p>
+<div class="cmd"><code>Get-FileHash .\AquaPreview-windows.zip -Algorithm SHA256        # Windows
+shasum -a 256 AquaPreview-macos.zip                              # macOS
+sha256sum AquaPreview-linux.tar.gz                               # Linux</code><button>Copy</button></div>
+
+<h2>Take it off again</h2>
+<div class="grid">
+ <div class="card"><b>Windows</b>Delete <code class="i">%LOCALAPPDATA%\AquaPreview</code> and the two shortcuts.</div>
+ <div class="card"><b>macOS</b>Delete the app, and <code class="i">~/Library/Application Support/Aqua Preview</code>.</div>
+ <div class="card"><b>Linux</b>Delete <code class="i">~/.local/share/aqua-preview-app</code> and <code class="i">~/.local/share/aqua-preview</code>.</div>
+</div>
+
+<footer>
+ <a href="https://github.com/saadvvsaadvv344-star/aqua-preview">Source code and README on GitHub</a>. Aqua Preview only listens on your own computer (127.0.0.1) and never sends your files anywhere.
+</footer>
+</main>
+<script>
+(function(){
+  var ua=navigator.userAgent||"",pf=(navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||"";
+  var mobile=/iPhone|iPad|iPod|Android/i.test(ua)||(/Mac/.test(pf)&&navigator.maxTouchPoints>1);
+  var os=/Win/i.test(pf+ua)?"win":/Mac/i.test(pf+ua)?"mac":/Linux|X11|CrOS/i.test(pf+ua)?"lin":"oth";
+  if(mobile){document.getElementById("mobile").style.display="block";os="oth"}
+  function show(t){
+    document.querySelectorAll(".tab").forEach(function(b){b.classList.toggle("on",b.dataset.t===t)});
+    document.querySelectorAll(".panel").forEach(function(p){p.classList.toggle("on",p.id==="p-"+t)});
+    try{history.replaceState(null,"","#"+t)}catch(e){}
+  }
+  document.querySelectorAll(".tab").forEach(function(b){b.onclick=function(){show(b.dataset.t)}});
+  var h=(location.hash||"").slice(1);show(["win","mac","lin","oth"].indexOf(h)>=0?h:os);
+  document.querySelectorAll(".cmd button").forEach(function(b){
+    b.onclick=function(){
+      var txt=b.previousElementSibling.innerText;
+      var done=function(){b.textContent="Copied";b.classList.add("done");setTimeout(function(){b.textContent="Copy";b.classList.remove("done")},1400)};
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done,function(){});
+      else{var r=document.createRange();r.selectNodeContents(b.previousElementSibling);var s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand("copy");done()}catch(e){}}
+    };
+  });
+})();
+</script>
+</body></html>
