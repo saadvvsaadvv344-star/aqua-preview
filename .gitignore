@@ -3,3 +3,5 @@ __pycache__/
 *.pyc
 *.tmp
 
+dist/
+aqua_preview_1024.png
