@@ -1250,11 +1250,18 @@ def watcher():
                 pass
 
 
-def idle_guard(grace=35, first=120):
-    """Close the app when its window is gone: the interface pings every few seconds."""
+def idle_guard(grace=300, first=180):
+    """Close the app when its window is gone. A window that is open keeps a live-events connection, so it is only
+    treated as gone when that connection is closed AND there has been no ping for a while (a minimised window's
+    timers are slowed by the browser, so pings alone are not a safe signal)."""
     start = time.time()
     while True:
-        time.sleep(2)
+        time.sleep(3)
+        with lock:
+            watching = len(BUS.subs)
+        if watching:
+            LAST_PING[0] = max(LAST_PING[0], time.time() - 1)
+            continue
         if LAST_PING[1] and time.time() - LAST_PING[0] > grace:
             kill_all()
             os._exit(0)

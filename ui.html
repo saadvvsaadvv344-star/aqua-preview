@@ -293,7 +293,9 @@ const save=()=>{try{localStorage.setItem("aqp",JSON.stringify({dev:S.dev,kind:S.
 async function api(method,path,body,raw){
   const h={"X-AQP-Token":TOKEN};let b;
   if(raw!==undefined){b=raw}else if(body!==undefined){h["Content-Type"]="application/json";b=JSON.stringify(body)}
-  const r=await fetch(path,{method,headers:h,body:b});
+  let r;
+  try{r=await fetch(path,{method,headers:h,body:b})}
+  catch(e){throw new Error("Aqua Preview lost its connection to its own background program. Close this window and open Aqua Preview again from the desktop icon.")}
   let j={};try{j=await r.json()}catch(e){}
   if(!r.ok||j.ok===false)throw new Error(j.error||("Request failed ("+r.status+")"));
   return j;
@@ -822,7 +824,8 @@ function connect(){
   es.onmessage=e=>{try{onEvent(JSON.parse(e.data))}catch(x){}};
   es.onerror=()=>{es.close();setTimeout(connect,1500)};
 }
-setInterval(()=>fetch("/api/ping").catch(()=>{}),4000);
+let pingFails=0;
+setInterval(()=>fetch("/api/ping").then(()=>{pingFails=0}).catch(()=>{if(++pingFails===3)toast("Aqua Preview stopped running in the background. Close this window and open it again from the desktop icon.","err")}),4000);
 
 /* ---------- intro sound: an astral, deep-space score made with the Web Audio API (no sound files) ---------- */
 function introScore(ac,t0){
