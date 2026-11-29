@@ -27,3 +27,6 @@ Drop a script or a project in any language and press **Run** (`X`). Aqua Preview
 
 ## Safety
 Both servers listen on 127.0.0.1 only. The app API needs a per-run token and a localhost Host header, uploads are path-checked (no `..`, no ZIP slip), and the app closes itself when its window is closed.
+
+## Intro
+Every time the app opens it plays a 10 second intro (saadvv, saad dissolves, vv becomes the lozenge, zoom in, zoom out onto the logo and name). Click or press any key to skip it. Ctrl+K has Play the intro animation and Turn the intro animation off.
